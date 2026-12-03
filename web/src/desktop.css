@@ -1,0 +1,31 @@
+.desktop-app {
+  width: 100%;
+  height: 100%;
+}
+
+/* Offline build: hide entry points to online-only services. */
+
+/* "Browse libraries" (libraries.excalidraw.com) */
+.desktop-app .library-menu-browse-button {
+  display: none !important;
+}
+
+/* "Publish library" item in the library menu. Upstream tags it with this
+   (misleading) test id; the real "reset library" item has no test id. */
+.desktop-app [data-testid="lib-dropdown--remove"] {
+  display: none !important;
+}
+
+/* Native-feeling defaults for a desktop app. */
+.desktop-app {
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: default;
+}
+
+.desktop-app textarea,
+.desktop-app input,
+.desktop-app [contenteditable="true"] {
+  -webkit-user-select: text;
+  user-select: text;
+}
