@@ -1,0 +1,7 @@
+{
+  "extends": "./excalidraw-src/tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "."
+  },
+  "include": ["src", "excalidraw-src/packages/excalidraw/*.d.ts"]
+}

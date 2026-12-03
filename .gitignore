@@ -1,0 +1,6 @@
+dist/
+web/dist/
+web/node_modules
+web/excalidraw-src
+mac/.build/
+.DS_Store
