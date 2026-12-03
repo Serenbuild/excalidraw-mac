@@ -5,8 +5,8 @@ Excalidraw for Mac —— 安装说明
   把 “Excalidraw” 图标拖到旁边的 “Applications（应用程序）” 文件夹里即可。
 
 二、第一次打开（只需要做一次）
-  这个 App 是朋友自己打包的，没有向 Apple 付费认证，
-  所以第一次打开时 macOS 会拦一下，按下面做就好：
+  这个 App 没有经过 Apple 公证，第一次打开时 macOS 会弹出安全提示，
+  按下面的步骤确认一次即可：
 
   1. 在“应用程序”里双击 Excalidraw。
      弹出“无法打开”或“Apple 无法验证……”的提示时，点【完成】
