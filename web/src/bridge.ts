@@ -8,6 +8,8 @@
  * (see `DesktopAPI`) through `callAsyncJavaScript`.
  */
 
+import type { AgentResult } from "./agent";
+
 export type ThemePreference = "light" | "dark" | "system";
 
 export type BootPayload = {
@@ -32,7 +34,12 @@ export type ToNative =
   | { type: "command"; name: NativeCommand }
   | { type: "log"; level: "error" | "warn"; message: string };
 
-export type NativeCommand = "open" | "save" | "saveAs" | "newWindow";
+export type NativeCommand =
+  | "open"
+  | "save"
+  | "saveAs"
+  | "newWindow"
+  | "connectAgents";
 
 export type EditorCommand =
   | "undo"
@@ -50,6 +57,10 @@ export interface DesktopAPI {
   importLibrary(content: string): Promise<void>;
   setPreferences(prefs: { theme?: ThemePreference; lang?: string }): void;
   perform(command: EditorCommand): void;
+  /** Drawing operations requested by an AI agent (see agent.ts). */
+  agent(method: string, params: Record<string, unknown>): Promise<AgentResult>;
+  /** Shows "<agent> is drawing…" on the canvas; null hides it. */
+  setAgentActivity(label: string | null): void;
 }
 
 declare global {

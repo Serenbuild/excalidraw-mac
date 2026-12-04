@@ -10,6 +10,8 @@ enum MainMenu {
         main.addSubmenu("", [
             item(L10n.s("About \(appName)", "关于 \(appName)"), #selector(AppDelegate.showAbout(_:))),
             .separator(),
+            item(L10n.s("Connect AI Tools…", "连接 AI 工具…", "連接 AI 工具…"), #selector(AppDelegate.showConnectAgents(_:))),
+            .separator(),
             servicesItem(),
             .separator(),
             item(L10n.s("Hide \(appName)", "隐藏 \(appName)"), #selector(NSApplication.hide(_:)), "h"),
@@ -65,6 +67,9 @@ enum MainMenu {
         // Help
         let help = main.addSubmenu(L10n.s("Help", "帮助", "輔助說明"), [
             item(L10n.s("Excalidraw Help & Shortcuts", "Excalidraw 帮助与快捷键", "Excalidraw 說明與快速鍵"), #selector(EditorWindowController.editorHelp(_:)), "?"),
+            item(L10n.s("Connect AI Tools…", "连接 AI 工具…", "連接 AI 工具…"), #selector(AppDelegate.showConnectAgents(_:))),
+            .separator(),
+            item(L10n.s("Acknowledgements", "致谢与开源许可证", "致謝與開源授權"), #selector(AppDelegate.showAcknowledgements(_:))),
         ])
         NSApp.helpMenu = help
 
