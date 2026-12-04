@@ -41,20 +41,25 @@
 
 App 内置了一个 MCP 服务器。把它连到你常用的 AI 工具上，再对 AI 说一句“在 Excalidraw 里画一下我们的登录流程”，就能在窗口里看着图形一个个画出来，画完还可以接着手动修改。
 
-**连接方法（只需一次）：** 先把 App 放进“应用程序”文件夹并打开一次，再点菜单栏 **Excalidraw → 连接 AI 工具…**，拷贝你所用工具对应的那条命令，在终端里运行，然后重启这个 AI 工具。命令是这样的：
+**连接方法（点一下就好）：**
+
+1. 把 App 放进“应用程序”文件夹，打开它。如果这台 Mac 上装了 Claude Code、Codex 或 Grok，第一次打开时会自动弹出“让 AI 帮你画图”窗口。
+2. 在你用的 AI 工具旁边点 **连接**，然后重启这个 AI 工具。
+3. 对它说“在 Excalidraw 里画……”。
+
+这个窗口随时都能再打开：空白画布中间的 **让 AI 帮我画图…**、画布左上角的 ☰ 菜单，或者菜单栏的 **Excalidraw → 连接 AI 工具…**。窗口里会显示每个工具的状态（已连接 / 未连接 / 需要修复），可以一键 **断开**；App 被挪走或删掉过时会提示 **修复**。
+
+连接时，App 调用的是各工具官方的 `mcp add` 命令（点“查看命令”能看到具体内容），不会手动改它们的配置文件。也可以自己在终端里运行：
 
 ```bash
-# Claude Code
 claude mcp add --scope user excalidraw -- "$HOME/Library/Application Support/Excalidraw/excalidraw-mcp"
-# Codex
 codex mcp add excalidraw -- "$HOME/Library/Application Support/Excalidraw/excalidraw-mcp"
-# Grok
 grok mcp add --scope user excalidraw "$HOME/Library/Application Support/Excalidraw/excalidraw-mcp"
 ```
 
-其他支持 MCP 的工具，把命令设为 `~/Library/Application Support/Excalidraw/excalidraw-mcp`（写完整路径）即可，不需要参数。
+其他支持 MCP 的工具：在窗口里点 **拷贝配置**，粘贴到它的 MCP 设置里。
 
-这个 `excalidraw-mcp` 是 App 每次打开时自动更新的启动脚本，里面记着 App 当前的位置；万一记录的位置失效，它还会到“应用程序”文件夹和 Spotlight 里找。所以以后 App 换位置、升级新版本，都不用重新配置。
+`excalidraw-mcp` 是 App 每次打开时自动更新的启动脚本，里面记着 App 当前的位置；万一记录的位置失效，它还会到“应用程序”文件夹和 Spotlight 里找。所以以后 App 换位置、升级新版本，都不用重新配置。
 
 AI 能做的事：
 

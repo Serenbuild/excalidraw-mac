@@ -34,7 +34,12 @@ export type ToNative =
   | { type: "command"; name: NativeCommand }
   | { type: "log"; level: "error" | "warn"; message: string };
 
-export type NativeCommand = "open" | "save" | "saveAs" | "newWindow";
+export type NativeCommand =
+  | "open"
+  | "save"
+  | "saveAs"
+  | "newWindow"
+  | "connectAgents";
 
 export type EditorCommand =
   | "undo"

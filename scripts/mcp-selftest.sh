@@ -13,6 +13,10 @@ APP="$ROOT/dist/debug/Excalidraw.app/Contents/MacOS/Excalidraw"
 DATA="$(mktemp -d)"
 WORK="$(mktemp -d)"
 export EXCALIDRAW_DATA_DIR="$DATA"
+# "Connect AI Tools" runs the real claude / codex / grok CLIs: give them a
+# throwaway home so the real AI tool settings are never touched.
+AGENT_HOME="$(mktemp -d)"
+export EXCALIDRAW_AGENT_HOME="$AGENT_HOME"
 "$APP" -ApplePersistenceIgnoreState YES >"$DATA/app.log" 2>&1 &
 APP_PID=$!
 for _ in $(seq 1 80); do
@@ -26,7 +30,7 @@ STATUS=$?
 grep "\[error\]" "$DATA/app.log"
 kill "$APP_PID" 2>/dev/null
 wait "$APP_PID" 2>/dev/null
-rm -rf "$DATA"
+rm -rf "$DATA" "$AGENT_HOME"
 "$ROOT/scripts/unregister.sh" "$ROOT/dist/debug/Excalidraw.app"
 if [[ "${KEEP:-}" == "1" ]]; then echo "scratch: $WORK"; else rm -rf "$WORK"; fi
 exit "$STATUS"

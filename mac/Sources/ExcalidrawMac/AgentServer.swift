@@ -167,6 +167,33 @@ enum AgentCommands {
                 method == "debug_undo" ? editor.editorUndo(nil) : editor.editorRedo(nil)
                 reply(.success(["canvas": editor.canvasID]))
             }
+        case "debug_agent_tools":
+            // Runs in an isolated home when EXCALIDRAW_AGENT_HOME is set.
+            let tool = (params["tool"] as? String).flatMap(AgentTool.init(rawValue:))
+            let action = params["action"] as? String ?? "status"
+            DispatchQueue.global().async {
+                var output: [String: Any] = [:]
+                if let tool, action != "status" {
+                    let result = action == "connect" ? AgentTools.connect(tool) : AgentTools.disconnect(tool)
+                    if case .failure(let error) = result { output["error"] = error.message }
+                }
+                output["states"] = AgentTools.allStates().map { state -> [String: Any] in
+                    let status: String
+                    switch state.status {
+                    case .notInstalled: status = "notInstalled"
+                    case .notConnected: status = "notConnected"
+                    case .connected: status = "connected"
+                    case .needsRepair: status = "needsRepair"
+                    }
+                    return [
+                        "tool": state.tool.rawValue,
+                        "status": status,
+                        "cli": state.cli?.path ?? NSNull(),
+                        "command": AgentTools.configuredCommand(state.tool) ?? NSNull(),
+                    ]
+                }
+                DispatchQueue.main.async { reply(.success(output)) }
+            }
         case "debug_snapshot":
             withEditor(params, context, reply) { editor in
                 editor.webView.takeSnapshot(with: nil) { image, error in

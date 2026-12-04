@@ -16,6 +16,7 @@ import {
 import {
   ExportIcon,
   LoadIcon,
+  MagicIcon,
   saveAs as saveAsIcon,
 } from "@excalidraw/excalidraw/components/icons";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -79,13 +80,48 @@ const useResolvedTheme = (pref: ThemePreference): Theme => {
   return pref;
 };
 
-const FILE_LABELS: Record<string, { save: string; open: string; saveAs: string }> =
-  {
-    "zh-CN": { open: "打开…", save: "保存", saveAs: "另存为…" },
-    "zh-TW": { open: "開啟…", save: "儲存", saveAs: "另存新檔…" },
-    "zh-HK": { open: "開啟…", save: "儲存", saveAs: "另存新檔…" },
-    en: { open: "Open…", save: "Save", saveAs: "Save As…" },
-  };
+type FileLabels = {
+  save: string;
+  open: string;
+  saveAs: string;
+  ai: string;
+  /** Welcome screen text (the web version's talks about browser storage). */
+  welcome: string[];
+};
+
+const FILE_LABELS: Record<string, FileLabels> = {
+  "zh-CN": {
+    open: "打开…",
+    save: "保存",
+    saveAs: "另存为…",
+    ai: "让 AI 帮我画图…",
+    welcome: ["画的东西都只保存在这台 Mac 上。", "按 ⌘S 存成文件，或者让 AI 帮你画。"],
+  },
+  "zh-TW": {
+    open: "開啟…",
+    save: "儲存",
+    saveAs: "另存新檔…",
+    ai: "讓 AI 幫我畫圖…",
+    welcome: ["畫的東西都只儲存在這台 Mac 上。", "按 ⌘S 存成檔案，或者讓 AI 幫你畫。"],
+  },
+  "zh-HK": {
+    open: "開啟…",
+    save: "儲存",
+    saveAs: "另存新檔…",
+    ai: "讓 AI 幫我畫圖…",
+    welcome: ["畫的東西都只儲存在這台 Mac 上。", "按 ⌘S 存成檔案，或者讓 AI 幫你畫。"],
+  },
+  en: {
+    open: "Open…",
+    save: "Save",
+    saveAs: "Save As…",
+    ai: "Let AI Draw for Me…",
+    welcome: [
+      "Everything you draw stays on this Mac.",
+      "Press ⌘S to save it as a file, or let AI draw for you.",
+    ],
+  },
+};
 
 const useFileLabels = () => {
   const { t, langCode } = useI18n();
@@ -94,6 +130,8 @@ const useFileLabels = () => {
       open: t("buttons.load"),
       save: t("buttons.save"),
       saveAs: t("buttons.saveAs"),
+      ai: FILE_LABELS.en.ai,
+      welcome: FILE_LABELS.en.welcome,
     }
   );
 };
@@ -173,6 +211,12 @@ const AppMainMenu = ({
         {labels.saveAs}
       </MainMenu.Item>
       <MainMenu.DefaultItems.SaveAsImage />
+      <MainMenu.Item
+        icon={MagicIcon}
+        onSelect={() => native({ type: "command", name: "connectAgents" })}
+      >
+        {labels.ai}
+      </MainMenu.Item>
       <MainMenu.DefaultItems.CommandPalette className="highlighted" />
       <MainMenu.DefaultItems.SearchMenu />
       <MainMenu.DefaultItems.Help />
@@ -201,11 +245,9 @@ const AppWelcomeScreen = () => {
       <WelcomeScreen.Center>
         <WelcomeScreen.Center.Logo />
         <WelcomeScreen.Center.Heading>
-          {t("welcomeScreen.app.center_heading")}
+          {labels.welcome[0]}
           <br />
-          {t("welcomeScreen.app.center_heading_line2")}
-          <br />
-          {t("welcomeScreen.app.center_heading_line3")}
+          {labels.welcome[1]}
         </WelcomeScreen.Center.Heading>
         <WelcomeScreen.Center.Menu>
           <WelcomeScreen.Center.MenuItem
@@ -214,6 +256,12 @@ const AppWelcomeScreen = () => {
             onSelect={() => native({ type: "command", name: "open" })}
           >
             {labels.open}
+          </WelcomeScreen.Center.MenuItem>
+          <WelcomeScreen.Center.MenuItem
+            icon={MagicIcon}
+            onSelect={() => native({ type: "command", name: "connectAgents" })}
+          >
+            {labels.ai}
           </WelcomeScreen.Center.MenuItem>
           <WelcomeScreen.Center.MenuItemHelp />
         </WelcomeScreen.Center.Menu>

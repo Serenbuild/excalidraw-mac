@@ -210,6 +210,49 @@ check("missing coordinates rejected", result.get("isError") and "x and y" in tex
 result, _, text = call("read_canvas", {"canvas": 999})
 check("unknown canvas rejected", result.get("isError") and "No canvas 999" in text, text)
 
+# ---- connecting AI tools (in the throwaway EXCALIDRAW_AGENT_HOME) ----------
+AGENT_HOME = os.environ["EXCALIDRAW_AGENT_HOME"]
+
+
+def agent_tools(tool=None, action="status"):
+    result = debug("debug_agent_tools", {"tool": tool, "action": action})["result"]
+    return result, {s["tool"]: s for s in result["states"]}
+
+
+def break_config(tool):
+    """Point the tool's config at a missing program, like a moved app."""
+    if tool == "claudeCode":
+        path = os.path.join(AGENT_HOME, ".claude.json")
+        config = json.load(open(path))
+        config["mcpServers"]["excalidraw"]["command"] = "/missing/Excalidraw"
+        json.dump(config, open(path, "w"))
+    else:
+        path = os.path.join(AGENT_HOME, ".codex" if tool == "codex" else ".grok", "config.toml")
+        lines = open(path).read().split("\n")
+        lines = ['command = "/missing/Excalidraw"' if l.startswith("command = ") and LAUNCHER in l else l for l in lines]
+        open(path, "w").write("\n".join(lines))
+
+
+_, states = agent_tools()
+check("agent tools listed", set(states) == {"claudeCode", "codex", "grok"}, states)
+for tool, state in states.items():
+    if not state["cli"]:
+        print(f"SKIP {tool}: not installed on this Mac")
+        continue
+    check(f"{tool}: not connected in a fresh home", state["status"] == "notConnected", state)
+    result, states = agent_tools(tool, "connect")
+    check(f"{tool}: connect", "error" not in result and states[tool]["status"] == "connected"
+          and states[tool]["command"] == LAUNCHER, result)
+    break_config(tool)
+    _, states = agent_tools()
+    check(f"{tool}: moved app needs repair", states[tool]["status"] == "needsRepair", states[tool])
+    result, states = agent_tools(tool, "connect")
+    check(f"{tool}: repair", "error" not in result and states[tool]["status"] == "connected"
+          and states[tool]["command"] == LAUNCHER, result)
+    result, states = agent_tools(tool, "disconnect")
+    check(f"{tool}: disconnect", "error" not in result and states[tool]["status"] == "notConnected"
+          and states[tool]["command"] is None, result)
+
 server.stdin.close()
 server.wait(timeout=10)
 check("server exits on EOF", server.returncode == 0, server.returncode)
