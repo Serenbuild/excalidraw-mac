@@ -98,7 +98,7 @@ EXCALIDRAW_REPO=/path/to/excalidraw scripts/build.sh
 ARCHS=arm64 scripts/build.sh                    # 只构建 Apple 芯片版（更快）
 ```
 
-产物在 `dist/` 下：`Excalidraw.app`，以及可以直接分发的 `.dmg` 和 `.zip`。
+产物在 `dist/` 下：可以直接分发的 `.dmg` 和 `.zip`，以及 `app.noindex/Excalidraw.app`（debug 版在 `debug.noindex/`）。App 放在 `.noindex` 文件夹里，是为了不让 Spotlight 把构建产物收进启动台、和装好的正式版混在一起。
 
 ### 测试
 

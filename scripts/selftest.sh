@@ -11,7 +11,7 @@ fi
 DATA="$(mktemp -d)"
 LOG="$DATA/selftest.log"
 EXCALIDRAW_SELFTEST=1 EXCALIDRAW_DATA_DIR="$DATA" EXCALIDRAW_SNAPSHOT="${SNAPSHOT:-}" \
-  "$ROOT/dist/debug/Excalidraw.app/Contents/MacOS/Excalidraw" \
+  "$ROOT/dist/debug.noindex/Excalidraw.app/Contents/MacOS/Excalidraw" \
   -ApplePersistenceIgnoreState YES >"$LOG" 2>&1 &
 PID=$!
 ( sleep "${TIMEOUT:-180}"; kill "$PID" 2>/dev/null && echo "TIMEOUT" >>"$LOG" ) &
@@ -22,5 +22,5 @@ kill "$WATCHDOG" 2>/dev/null
 
 grep -E "PASS|FAIL|SELFTEST|TIMEOUT|\[error\]" "$LOG"
 rm -rf "$DATA"
-"$ROOT/scripts/unregister.sh" "$ROOT/dist/debug/Excalidraw.app"
+"$ROOT/scripts/unregister.sh" "$ROOT/dist/debug.noindex/Excalidraw.app"
 exit "$STATUS"

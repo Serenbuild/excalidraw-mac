@@ -8,7 +8,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 if [[ "${SKIP_BUILD:-}" != "1" ]]; then
   CONFIG=debug ARCHS="$(uname -m)" "$ROOT/scripts/build.sh" >/dev/null || exit 1
 fi
-APP="$ROOT/dist/debug/Excalidraw.app/Contents/MacOS/Excalidraw"
+APP="$ROOT/dist/debug.noindex/Excalidraw.app/Contents/MacOS/Excalidraw"
 
 DATA="$(mktemp -d)"
 WORK="$(mktemp -d)"
@@ -31,6 +31,6 @@ grep "\[error\]" "$DATA/app.log"
 kill "$APP_PID" 2>/dev/null
 wait "$APP_PID" 2>/dev/null
 rm -rf "$DATA" "$AGENT_HOME"
-"$ROOT/scripts/unregister.sh" "$ROOT/dist/debug/Excalidraw.app"
+"$ROOT/scripts/unregister.sh" "$ROOT/dist/debug.noindex/Excalidraw.app"
 if [[ "${KEEP:-}" == "1" ]]; then echo "scratch: $WORK"; else rm -rf "$WORK"; fi
 exit "$STATUS"
