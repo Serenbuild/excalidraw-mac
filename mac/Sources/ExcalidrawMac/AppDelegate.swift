@@ -7,9 +7,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        AgentServer.shared.start()
         #if DEBUG
+        if let path = ProcessInfo.processInfo.environment["EXCALIDRAW_CONNECT_SNAPSHOT"] {
+            ConnectAgentsPanel.snapshot(to: path)
+            exit(0)
+        }
         if SelfTest.isEnabled { SelfTest.start() }
         #endif
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        AgentServer.shared.stop()
+    }
+
+    @objc func showConnectAgents(_ sender: Any?) {
+        ConnectAgentsPanel.show()
     }
 
     func applicationShouldOpenUntitledFile(_ sender: NSApplication) -> Bool {

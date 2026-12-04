@@ -10,6 +10,7 @@
 - **多窗口**：同时打开多张画布，素材库在所有窗口之间实时共享
 - **导出图片**：一键导出 PNG / SVG，用系统的保存窗口选位置
 - **跟随系统**：界面语言默认跟随系统（中文、英文等），支持深色模式
+- **让 AI 帮你画**：Claude Code、Codex、Grok 等 AI 工具可以直接在画布上作画，你看着图一笔一笔出现
 - **两种芯片都支持**：Apple 芯片（M 系列）和 Intel 芯片，macOS 12 及以上
 
 ## 安装
@@ -35,6 +36,34 @@
 切换深色模式和界面语言：点画布左上角的 ☰ 菜单。
 
 双击 `.excalidrawlib` 素材库文件，会把里面的素材加入你的素材库。
+
+## 让 AI 在 Excalidraw 里画图
+
+App 内置了一个 MCP 服务器。把它连到你常用的 AI 工具上，再对 AI 说一句“在 Excalidraw 里画一下我们的登录流程”，就能在窗口里看着图形一个个画出来，画完还可以接着手动修改。
+
+**连接方法（只需一次）：** 打开 App，点菜单栏 **Excalidraw → 连接 AI 工具…**，拷贝你所用工具对应的那条命令，在终端里运行，然后重启这个 AI 工具。App 放在“应用程序”文件夹时，命令是这样的：
+
+```bash
+# Claude Code
+claude mcp add --scope user excalidraw -- /Applications/Excalidraw.app/Contents/MacOS/Excalidraw --mcp
+# Codex
+codex mcp add excalidraw -- /Applications/Excalidraw.app/Contents/MacOS/Excalidraw --mcp
+# Grok
+grok mcp add --scope user excalidraw /Applications/Excalidraw.app/Contents/MacOS/Excalidraw -- --mcp
+```
+
+其他支持 MCP 的工具，把命令设为 `/Applications/Excalidraw.app/Contents/MacOS/Excalidraw`，参数设为 `--mcp` 即可。
+
+AI 能做的事：
+
+- 画矩形、椭圆、菱形、文字、箭头和分组框；箭头会自动连接到形状上，移动形状时箭头跟着走
+- 读取画布上已有的内容，修改或删除元素
+- 把 Mermaid（流程图、时序图等）转换成可编辑的图形
+- 截图查看自己画的效果，发现重叠或拥挤会自己调整
+- 保存为 `.excalidraw` 文件、导出 PNG / SVG，或打开你指定的 `.excalidraw` 文件
+- 同时开了多个窗口时，AI 可以指定画在哪一个上
+
+AI 每调用一次就是一步操作，按 ⌘Z 可以撤回。如果 App 还没打开，AI 会自动启动它。AI 工具直接和本机上的 App 通信，App 本身仍然不联网。
 
 ## 与网页版的区别
 
@@ -64,7 +93,13 @@ ARCHS=arm64 scripts/build.sh                    # 只构建 Apple 芯片版（�
 scripts/selftest.sh
 ```
 
-它会构建 debug 版，并用真实的键盘和鼠标事件把主要流程完整跑一遍：画图、撤销、保存、打开、素材库同步、导出、离线检查。运行期间屏幕上会短暂出现几个窗口。
+它会构建 debug 版，并用真实的键盘和鼠标事件把主要流程完整跑一遍：画图、撤销、保存、打开、素材库同步、导出、离线检查。运行期间屏幕上会短暂出现几个窗口，请不要操作电脑，否则按键可能发到别的窗口而导致失败。
+
+```bash
+scripts/mcp-selftest.sh      # KEEP=1 保留生成的图片和文件
+```
+
+它会启动 debug 版 App，再像 AI 工具一样通过 `Excalidraw --mcp` 把每个 MCP 工具都调用一遍：画图、箭头连接、修改、删除、Mermaid、截图、保存、导出、多窗口、出错处理，并检查绘制过程是逐步出现的、每次调用只占一步撤销。
 
 ### 升级 Excalidraw 版本
 
@@ -83,6 +118,8 @@ docs/      随 DMG 分发的安装说明
 ```
 
 编辑器通过 `app://excalidraw/` 自定义协议从 App 包内加载，不开本地端口，也不需要 Node 运行时。两边通过一个 JS 桥通信，负责打开/保存文件、素材库和偏好设置。
+
+AI 绘图的链路：AI 工具启动 `Excalidraw --mcp`（`MCPServer.swift`，基于 stdio 的 MCP 服务）→ 通过只有当前用户能访问的 Unix socket（`~/Library/Application Support/Excalidraw/agent.sock`）把请求转给正在运行的 App（`AgentServer.swift`）→ 由编辑器页面里的 `web/src/agent.ts` 调用 Excalidraw 的场景 API 完成绘制。
 
 ### 调试
 

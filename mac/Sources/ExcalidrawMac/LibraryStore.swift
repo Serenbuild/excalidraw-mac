@@ -9,15 +9,7 @@ final class LibraryStore {
     private let fileURL: URL
 
     private init() {
-        let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        var folder = support.appendingPathComponent("Excalidraw", isDirectory: true)
-        #if DEBUG
-        if let override = ProcessInfo.processInfo.environment["EXCALIDRAW_DATA_DIR"] {
-            folder = URL(fileURLWithPath: override, isDirectory: true)
-        }
-        #endif
-        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        fileURL = folder.appendingPathComponent("library.json")
+        fileURL = AppPaths.dataDirectory.appendingPathComponent("library.json")
         json = try? String(contentsOf: fileURL, encoding: .utf8)
     }
 
