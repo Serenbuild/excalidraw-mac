@@ -27,5 +27,6 @@ grep "\[error\]" "$DATA/app.log"
 kill "$APP_PID" 2>/dev/null
 wait "$APP_PID" 2>/dev/null
 rm -rf "$DATA"
+"$ROOT/scripts/unregister.sh" "$ROOT/dist/debug/Excalidraw.app"
 if [[ "${KEEP:-}" == "1" ]]; then echo "scratch: $WORK"; else rm -rf "$WORK"; fi
 exit "$STATUS"
