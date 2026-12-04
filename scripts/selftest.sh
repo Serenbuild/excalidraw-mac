@@ -22,4 +22,5 @@ kill "$WATCHDOG" 2>/dev/null
 
 grep -E "PASS|FAIL|SELFTEST|TIMEOUT|\[error\]" "$LOG"
 rm -rf "$DATA"
+"$ROOT/scripts/unregister.sh" "$ROOT/dist/debug/Excalidraw.app"
 exit "$STATUS"
