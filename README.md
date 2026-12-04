@@ -41,18 +41,20 @@
 
 App 内置了一个 MCP 服务器。把它连到你常用的 AI 工具上，再对 AI 说一句“在 Excalidraw 里画一下我们的登录流程”，就能在窗口里看着图形一个个画出来，画完还可以接着手动修改。
 
-**连接方法（只需一次）：** 打开 App，点菜单栏 **Excalidraw → 连接 AI 工具…**，拷贝你所用工具对应的那条命令，在终端里运行，然后重启这个 AI 工具。App 放在“应用程序”文件夹时，命令是这样的：
+**连接方法（只需一次）：** 先把 App 放进“应用程序”文件夹并打开一次，再点菜单栏 **Excalidraw → 连接 AI 工具…**，拷贝你所用工具对应的那条命令，在终端里运行，然后重启这个 AI 工具。命令是这样的：
 
 ```bash
 # Claude Code
-claude mcp add --scope user excalidraw -- /Applications/Excalidraw.app/Contents/MacOS/Excalidraw --mcp
+claude mcp add --scope user excalidraw -- "$HOME/Library/Application Support/Excalidraw/excalidraw-mcp"
 # Codex
-codex mcp add excalidraw -- /Applications/Excalidraw.app/Contents/MacOS/Excalidraw --mcp
+codex mcp add excalidraw -- "$HOME/Library/Application Support/Excalidraw/excalidraw-mcp"
 # Grok
-grok mcp add --scope user excalidraw /Applications/Excalidraw.app/Contents/MacOS/Excalidraw -- --mcp
+grok mcp add --scope user excalidraw "$HOME/Library/Application Support/Excalidraw/excalidraw-mcp"
 ```
 
-其他支持 MCP 的工具，把命令设为 `/Applications/Excalidraw.app/Contents/MacOS/Excalidraw`，参数设为 `--mcp` 即可。
+其他支持 MCP 的工具，把命令设为 `~/Library/Application Support/Excalidraw/excalidraw-mcp`（写完整路径）即可，不需要参数。
+
+这个 `excalidraw-mcp` 是 App 每次打开时自动更新的启动脚本，里面记着 App 当前的位置；万一记录的位置失效，它还会到“应用程序”文件夹和 Spotlight 里找。所以以后 App 换位置、升级新版本，都不用重新配置。
 
 AI 能做的事：
 
@@ -119,7 +121,7 @@ docs/      随 DMG 分发的安装说明
 
 编辑器通过 `app://excalidraw/` 自定义协议从 App 包内加载，不开本地端口，也不需要 Node 运行时。两边通过一个 JS 桥通信，负责打开/保存文件、素材库和偏好设置。
 
-AI 绘图的链路：AI 工具启动 `Excalidraw --mcp`（`MCPServer.swift`，基于 stdio 的 MCP 服务）→ 通过只有当前用户能访问的 Unix socket（`~/Library/Application Support/Excalidraw/agent.sock`）把请求转给正在运行的 App（`AgentServer.swift`）→ 由编辑器页面里的 `web/src/agent.ts` 调用 Excalidraw 的场景 API 完成绘制。
+AI 绘图的链路：AI 工具启动 `excalidraw-mcp` 启动脚本（`MCPLauncher.swift` 生成）→ 脚本找到 App 并运行 `Excalidraw --mcp`（`MCPServer.swift`，基于 stdio 的 MCP 服务）→ 通过只有当前用户能访问的 Unix socket（`~/Library/Application Support/Excalidraw/agent.sock`）把请求转给正在运行的 App（`AgentServer.swift`）→ 由编辑器页面里的 `web/src/agent.ts` 调用 Excalidraw 的场景 API 完成绘制。
 
 ### 调试
 

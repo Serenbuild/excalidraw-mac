@@ -8,6 +8,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         AgentServer.shared.start()
+        MCPLauncher.install()
         #if DEBUG
         if let path = ProcessInfo.processInfo.environment["EXCALIDRAW_CONNECT_SNAPSHOT"] {
             ConnectAgentsPanel.snapshot(to: path)
