@@ -1,6 +1,12 @@
 # Excalidraw for Mac
 
-在 Mac 上像普通 App 一样使用 [Excalidraw](https://github.com/excalidraw/excalidraw) 手绘风白板：双击打开，完全离线，画的东西只存在自己电脑上。
+在 Mac 上像普通 App 一样使用 [Excalidraw](https://github.com/excalidraw/excalidraw) 手绘风白板：双击打开，完全离线，画的东西只存在自己电脑上。还能让 AI 帮你画：你讲个故事，它把它画出来。
+
+**[⬇ 下载 Excalidraw for Mac（.dmg）](https://github.com/Serenbuild/excalidraw-mac/releases/latest/download/Excalidraw.dmg)**　·　支持 macOS 12 及以上，Apple 芯片和 Intel 芯片通用　·　[所有版本](https://github.com/Serenbuild/excalidraw-mac/releases)
+
+![AI 正在 Excalidraw 里画一张登录流程图](docs/demo.gif)
+
+> 本项目是基于开源 Excalidraw 编辑器的**非官方** macOS 版，与 Excalidraw 官方无关。
 
 ## 特点
 
@@ -15,7 +21,7 @@
 
 ## 安装
 
-1. 打开 `Excalidraw-<版本>.dmg`，把 **Excalidraw** 拖到 **应用程序** 文件夹。
+1. [下载 `Excalidraw.dmg`](https://github.com/Serenbuild/excalidraw-mac/releases/latest/download/Excalidraw.dmg)，打开它，把 **Excalidraw** 拖到 **应用程序** 文件夹。
 2. 第一次打开时 macOS 可能会提示“无法验证开发者”。这是因为这个 App 没有做 Apple 公证，只需处理一次：
    - 先点 **完成** 关掉提示；
    - 打开 **系统设置 → 隐私与安全性**，在页面下方找到 Excalidraw，点 **仍要打开**，按提示确认即可。
@@ -135,4 +141,7 @@ AI 绘图的链路：AI 工具启动 `excalidraw-mcp` 启动脚本（`MCPLaunche
 
 ## 许可
 
-Excalidraw 采用 [MIT 许可证](https://github.com/excalidraw/excalidraw/blob/master/LICENSE)，版权归 Excalidraw 贡献者所有。本项目是非官方的 macOS 封装。
+- 本项目（macOS 外壳和脚本）采用 [MIT 许可证](LICENSE)。
+- Excalidraw 编辑器采用 [MIT 许可证](https://github.com/excalidraw/excalidraw/blob/master/LICENSE)，版权归 Excalidraw 所有。
+- 随 App 一起分发的字体（Excalifont、小赖等）采用 SIL Open Font License 1.1 或 MIT 许可证；打包进来的 JavaScript 依赖都是 MIT、ISC、Apache-2.0、BSD 等宽松许可证。完整清单和许可证全文在 App 的 **帮助 → 致谢与开源许可证** 里，构建时由 `web/licenses.mts` 自动生成。
+- “Excalidraw”名称和图标归 Excalidraw 所有。本项目是非官方的 macOS 版，与 Excalidraw 官方无关，也未获得其认可。

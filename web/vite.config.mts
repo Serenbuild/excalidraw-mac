@@ -3,6 +3,8 @@ import path from "path";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
+import { collectModules, thirdPartyNotices } from "./licenses.mts";
+
 // `excalidraw-src` is a symlink to the excalidraw monorepo checkout, created
 // by scripts/build.sh. We compile the editor straight from its sources (same
 // as excalidraw-app does) so the desktop app runs exactly that version.
@@ -70,5 +72,8 @@ export default defineConfig({
       },
     },
   },
-  plugins: [react()],
+  plugins: [react(), thirdPartyNotices()],
+  worker: {
+    plugins: () => [collectModules()],
+  },
 });

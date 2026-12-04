@@ -487,8 +487,16 @@ export const createAgent = (api: ExcalidrawImperativeAPI) => {
       return;
     }
     const [minX, minY, maxX, maxY] = getCommonBounds(newElements);
-    const [vx1, vy1, vx2, vy2] = getVisibleSceneBounds(api.getAppState());
-    if (minX >= vx1 && minY >= vy1 && maxX <= vx2 && maxY <= vy2) {
+    const appState = api.getAppState();
+    const [vx1, vy1, vx2, vy2] = getVisibleSceneBounds(appState);
+    // Shapes touching the window edge count as off screen.
+    const margin = 48 / appState.zoom.value;
+    if (
+      minX >= vx1 + margin &&
+      minY >= vy1 + margin &&
+      maxX <= vx2 - margin &&
+      maxY <= vy2 - margin
+    ) {
       return;
     }
     const [x1, y1, x2, y2] = getCommonBounds([...liveElements(), ...newElements]);
