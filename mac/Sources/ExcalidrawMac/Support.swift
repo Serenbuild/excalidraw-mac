@@ -62,6 +62,24 @@ enum Preferences {
     }
 }
 
+/// Where the app keeps its own data (~/Library/Application Support/Excalidraw).
+enum AppPaths {
+    static let dataDirectory: URL = {
+        let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        var folder = support.appendingPathComponent("Excalidraw", isDirectory: true)
+        #if DEBUG
+        if let override = ProcessInfo.processInfo.environment["EXCALIDRAW_DATA_DIR"] {
+            folder = URL(fileURLWithPath: override, isDirectory: true)
+        }
+        #endif
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        return folder
+    }()
+
+    /// Unix socket the running app listens on for AI-agent requests.
+    static var agentSocket: URL { dataDirectory.appendingPathComponent("agent.sock") }
+}
+
 enum AppError {
     static func make(_ message: String, code: Int = NSFileReadCorruptFileError) -> NSError {
         NSError(domain: NSCocoaErrorDomain, code: code, userInfo: [
