@@ -30,4 +30,12 @@ Excalidraw for Mac —— 安装说明
     所有窗口共用。
   · 左上角 ☰ 菜单里可以切换深色模式和界面语言。
 
+四、让 AI 帮你画图（可选）
+  如果你在用 Claude Code、Codex、Grok 这类 AI 工具，可以让它直接在
+  Excalidraw 里画图，你在窗口里看着它画出来。
+  1. 打开 Excalidraw，点屏幕左上角菜单栏的 “Excalidraw” → “连接 AI 工具…”。
+  2. 点你所用工具旁边的【拷贝】，粘贴到“终端”里运行一次。
+  3. 重启这个 AI 工具，然后对它说：“在 Excalidraw 里画一个……”。
+  AI 每做一步，按 ⌘Z 都能撤回。
+
 支持 macOS 12 及以上，Apple 芯片（M 系列）和 Intel 芯片的 Mac 都能用。

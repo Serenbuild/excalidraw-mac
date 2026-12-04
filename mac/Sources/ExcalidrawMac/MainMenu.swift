@@ -10,6 +10,8 @@ enum MainMenu {
         main.addSubmenu("", [
             item(L10n.s("About \(appName)", "关于 \(appName)"), #selector(AppDelegate.showAbout(_:))),
             .separator(),
+            item(L10n.s("Connect AI Tools…", "连接 AI 工具…", "連接 AI 工具…"), #selector(AppDelegate.showConnectAgents(_:))),
+            .separator(),
             servicesItem(),
             .separator(),
             item(L10n.s("Hide \(appName)", "隐藏 \(appName)"), #selector(NSApplication.hide(_:)), "h"),

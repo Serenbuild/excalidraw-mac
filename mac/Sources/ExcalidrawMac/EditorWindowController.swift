@@ -20,6 +20,9 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate {
     #endif
 
     let webView: WKWebView
+    /// Short number AI agents use to address this window ("canvas 2").
+    let canvasID: Int
+    private static var nextCanvasID = 1
     /// True once the editor is mounted and `window.desktop` is installed.
     private(set) var isReady = false
     private var whenReady: [() -> Void] = []
@@ -27,6 +30,9 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate {
     private var excalidrawDocument: ExcalidrawDocument? { document as? ExcalidrawDocument }
 
     init() {
+        canvasID = Self.nextCanvasID
+        Self.nextCanvasID += 1
+
         let configuration = WKWebViewConfiguration()
         configuration.setURLSchemeHandler(WebAssetSchemeHandler.shared, forURLScheme: WebAssetSchemeHandler.scheme)
         configuration.websiteDataStore = .default()
@@ -133,6 +139,55 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate {
 
     private func perform(_ command: String) {
         call("window.desktop.perform(command)", ["command": command])
+    }
+
+    // MARK: AI agents (see AgentServer.swift and web/src/agent.ts)
+
+    /// Runs `block` once the editor is mounted (immediately if it already is).
+    func whenEditorReady(_ block: @escaping () -> Void) {
+        if isReady { block() } else { whenReady.append(block) }
+    }
+
+    /// Runs one drawing operation in the editor; JSON in, JSON out.
+    func runAgent(_ operation: String, _ params: [String: Any], completion: @escaping (Result<Any, AgentFailure>) -> Void) {
+        let json = (try? JSONSerialization.data(withJSONObject: params))
+            .flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
+        call(
+            "return JSON.stringify(await window.desktop.agent(operation, JSON.parse(params)))",
+            ["operation": operation, "params": json]
+        ) { result in
+            switch result {
+            case .failure(let error):
+                completion(.failure(AgentFailure("editor error: \(error.localizedDescription)")))
+            case .success(let value):
+                guard let text = value as? String,
+                      let object = (try? JSONSerialization.jsonObject(with: Data(text.utf8))) as? [String: Any]
+                else {
+                    return completion(.failure(AgentFailure("unexpected editor response")))
+                }
+                if object["ok"] as? Bool == true {
+                    completion(.success(object["result"] ?? NSNull()))
+                } else {
+                    completion(.failure(AgentFailure(object["error"] as? String ?? "unknown editor error")))
+                }
+            }
+        }
+    }
+
+    /// Shows or hides the "<agent> is drawing…" badge.
+    func setAgentActivity(_ label: String?) {
+        call("window.desktop.setAgentActivity(label)", ["label": label ?? NSNull()])
+    }
+
+    /// Makes sure the user can watch the agent draw, without stealing focus
+    /// from the terminal they are typing in.
+    func revealForAgent() {
+        guard let window else { return }
+        if NSApp.isHidden { NSApp.unhideWithoutActivation() }
+        if window.isMiniaturized { window.deminiaturize(nil) }
+        if !window.isVisible || !window.occlusionState.contains(.visible) {
+            window.orderFrontRegardless()
+        }
     }
 
     // MARK: JS -> Swift

@@ -32,6 +32,7 @@ import type {
   Theme,
 } from "@excalidraw/element/types";
 
+import { createAgent, setAgentActivity } from "./agent";
 import { installDesktopAPI, native } from "./bridge";
 import { resolveLangCode } from "./language";
 
@@ -308,6 +309,8 @@ export const App = ({
     // Handy in Web Inspector (debug builds) and used by the native self-test.
     (window as any).__excalidrawAPI = api;
     installDesktopAPI({
+      agent: createAgent(api),
+      setAgentActivity,
       serialize() {
         const json = serializeAsJSON(
           api.getSceneElements(),
