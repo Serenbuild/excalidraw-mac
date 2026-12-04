@@ -23,8 +23,13 @@ def check(name, condition, detail=""):
         failures += 1
 
 
+# AI tools are configured with the launcher the app writes on startup.
+LAUNCHER = os.path.join(os.environ["EXCALIDRAW_DATA_DIR"], "excalidraw-mcp")
+check("launcher written by the app", os.access(LAUNCHER, os.X_OK), LAUNCHER)
+check("launcher points at this app", os.path.dirname(os.path.dirname(os.path.dirname(EXE))) in open(LAUNCHER).read())
+
 server = subprocess.Popen(
-    [EXE, "--mcp"],
+    [LAUNCHER],
     stdin=subprocess.PIPE,
     stdout=subprocess.PIPE,
     cwd=WORK,

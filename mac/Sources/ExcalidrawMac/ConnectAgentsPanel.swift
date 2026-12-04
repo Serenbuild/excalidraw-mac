@@ -11,10 +11,6 @@ enum ConnectAgentsPanel {
     /// Keeps the copy buttons' target alive while the alert is shown.
     private static var target: CopyTarget?
 
-    static var executablePath: String {
-        Bundle.main.executableURL?.path ?? "/Applications/Excalidraw.app/Contents/MacOS/Excalidraw"
-    }
-
     /// Running from the DMG or from a temporary "translocated" copy: the path
     /// would stop working later.
     static var isTemporaryLocation: Bool {
@@ -22,21 +18,17 @@ enum ConnectAgentsPanel {
         return path.hasPrefix("/Volumes/") || path.contains("/AppTranslocation/")
     }
 
-    private static func shellQuoted(_ path: String) -> String {
-        let safe = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "/._-+"))
-        if path.unicodeScalars.allSatisfy(safe.contains) { return path }
-        return "'" + path.replacingOccurrences(of: "'", with: "'\\''") + "'"
-    }
-
     private static var entries: [Entry] {
-        let exe = shellQuoted(executablePath)
+        // The launcher keeps working when the app is moved or updated.
+        let launcher = MCPLauncher.url.path
+        let command = MCPLauncher.shellQuoted(launcher)
         let json = """
-        {"mcpServers": {"excalidraw": {"command": "\(executablePath)", "args": ["--mcp"]}}}
+        {"mcpServers": {"excalidraw": {"command": "\(launcher)"}}}
         """
         return [
-            Entry(title: "Claude Code", text: "claude mcp add --scope user excalidraw -- \(exe) --mcp"),
-            Entry(title: "Codex", text: "codex mcp add excalidraw -- \(exe) --mcp"),
-            Entry(title: "Grok", text: "grok mcp add --scope user excalidraw \(exe) -- --mcp"),
+            Entry(title: "Claude Code", text: "claude mcp add --scope user excalidraw -- \(command)"),
+            Entry(title: "Codex", text: "codex mcp add excalidraw -- \(command)"),
+            Entry(title: "Grok", text: "grok mcp add --scope user excalidraw \(command)"),
             Entry(title: L10n.s("Other tools (JSON config)", "其他工具（JSON 配置）", "其他工具（JSON 設定）"), text: json),
         ]
     }
@@ -57,7 +49,10 @@ enum ConnectAgentsPanel {
     }
 
     static func show() {
-        if !isTemporaryLocation { clearQuarantine() }
+        if !isTemporaryLocation {
+            clearQuarantine()
+            MCPLauncher.install()
+        }
         let alert = makeAlert()
         NSApp.activate(ignoringOtherApps: true)
         alert.runModal()
@@ -67,6 +62,7 @@ enum ConnectAgentsPanel {
     #if DEBUG
     /// Test hook: renders the panel to a PNG (EXCALIDRAW_CONNECT_SNAPSHOT).
     static func snapshot(to path: String) {
+        MCPLauncher.install()
         let alert = makeAlert()
         alert.layout()
         guard let view = alert.window.contentView,

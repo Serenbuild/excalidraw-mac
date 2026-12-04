@@ -117,7 +117,7 @@ private final class MCPSession {
         return [
             "protocolVersion": version,
             "capabilities": ["tools": ["listChanged": false]],
-            "serverInfo": ["name": "excalidraw", "title": "Excalidraw", "version": appVersion],
+            "serverInfo": ["name": "excalidraw", "title": "Excalidraw for Mac (local app)", "version": appVersion],
             "instructions": MCPTools.instructions,
         ]
     }
@@ -254,6 +254,10 @@ enum MCPTools {
     Draw on an Excalidraw canvas the user is watching live in the Excalidraw app on their Mac. \
     Every change appears immediately, shape by shape, and each tool call is one undo step for the user.
 
+    These tools drive the local Excalidraw desktop app on this computer — not excalidraw.com or an online \
+    whiteboard: nothing is uploaded and no share link is created. When the user asks to draw, sketch or diagram \
+    something "in Excalidraw", use these tools rather than any online Excalidraw or whiteboard integration.
+
     Workflow:
     1. To work on an existing drawing, call read_canvas first (and view_canvas to see it). For a new diagram call \
     new_canvas, unless the user wants to add to the current one.
@@ -272,6 +276,11 @@ enum MCPTools {
     The canvas is the user's document: don't delete or rewrite what they drew unless asked. \
     Save or export files only when the user wants a file.
     """
+
+    /// Every tool says where it acts, so models pick these over online
+    /// Excalidraw / whiteboard integrations the user may also have installed.
+    private static let descriptionPrefix =
+        "[Local Excalidraw app on this Mac — the user watches it live; nothing goes online, no share links.] "
 
     private static let canvasProperty: [String: Any] = [
         "type": "integer",
@@ -350,11 +359,11 @@ enum MCPTools {
         if !required.isEmpty { schema["required"] = required }
         return [
             "name": name,
-            "title": title,
-            "description": description,
+            "title": "\(title) (Excalidraw for Mac)",
+            "description": descriptionPrefix + description,
             "inputSchema": schema,
             "annotations": [
-                "title": title,
+                "title": "\(title) (Excalidraw for Mac)",
                 "readOnlyHint": readOnly,
                 "destructiveHint": destructive,
                 "openWorldHint": false,
