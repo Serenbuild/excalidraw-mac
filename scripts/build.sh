@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds dist/Excalidraw.app (universal: Apple Silicon + Intel) plus a .dmg
+# Builds dist/app.noindex/Excalidraw.app (universal: Apple Silicon + Intel) plus a .dmg
 # and a .zip ready to share.
 #
 #   scripts/build.sh                 # release build
@@ -16,8 +16,11 @@ ARCHS="${ARCHS:-arm64 x86_64}"
 CONFIG="${CONFIG:-release}"
 APP_NAME="Excalidraw"
 DIST="$ROOT/dist"
-[[ "$CONFIG" == "debug" ]] && DIST="$ROOT/dist/debug"
-APP="$DIST/$APP_NAME.app"
+# App bundles go in *.noindex folders: Spotlight skips those, so build
+# outputs don't show up in Launchpad / the app list next to the real app.
+APP_DIR="$DIST/app.noindex"
+[[ "$CONFIG" == "debug" ]] && APP_DIR="$DIST/debug.noindex"
+APP="$APP_DIR/$APP_NAME.app"
 
 export PATH="$HOME/.local/node-v24.19.0/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 
@@ -56,7 +59,7 @@ done
 # ---------------------------------------------------------------- app bundle
 step "Assembling $APP"
 rm -rf "$APP"
-mkdir -p "$DIST"
+mkdir -p "$DIST" "$APP_DIR"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 lipo -create "${BINARIES[@]}" -output "$APP/Contents/MacOS/$APP_NAME"
 sed -e "s/__VERSION__/$VERSION/" \
