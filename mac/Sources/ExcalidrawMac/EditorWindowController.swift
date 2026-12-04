@@ -239,6 +239,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate {
             case "save": excalidrawDocument?.save(nil)
             case "saveAs": excalidrawDocument?.saveAs(nil)
             case "newWindow": NSDocumentController.shared.newDocument(nil)
+            case "connectAgents": ConnectAgentsPanel.show()
             default: break
             }
 
