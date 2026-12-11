@@ -254,7 +254,9 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate {
 
     private func bootPayload() -> [String: Any] {
         [
-            "content": excalidrawDocument?.content ?? NSNull(),
+            // After a web process crash, the newest scene we have (not just
+            // the last saved one).
+            "content": excalidrawDocument?.latestContents ?? NSNull(),
             "name": excalidrawDocument?.exportName ?? "Untitled",
             "theme": Preferences.theme,
             "lang": Preferences.language ?? NSNull(),
