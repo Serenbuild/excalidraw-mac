@@ -2,7 +2,7 @@
 
 在 Mac 上像普通 App 一样使用 [Excalidraw](https://github.com/excalidraw/excalidraw) 手绘风白板：双击打开，完全离线，画的东西只存在自己电脑上。还能让 AI 帮你画：你讲个故事，它把它画出来。
 
-**[⬇ 下载 Excalidraw for Mac（.dmg）](https://github.com/Serenbuild/excalidraw-mac/releases/latest/download/Excalidraw.dmg)**　·　支持 macOS 12 及以上，Apple 芯片和 Intel 芯片通用　·　[所有版本](https://github.com/Serenbuild/excalidraw-mac/releases)
+**[⬇ 下载 Excalidraw for Mac 1.0.1（DMG）](https://github.com/Serenbuild/excalidraw-mac/releases/download/v1.0.1/Excalidraw.dmg)**　·　[下载 ZIP](https://github.com/Serenbuild/excalidraw-mac/releases/download/v1.0.1/Excalidraw.zip)　·　支持 macOS 12 及以上，Apple 芯片和 Intel 芯片通用　·　[所有版本](https://github.com/Serenbuild/excalidraw-mac/releases)
 
 ![AI 正在 Excalidraw 里画一张登录流程图](docs/demo.gif)
 
@@ -21,7 +21,7 @@
 
 ## 安装
 
-1. [下载 `Excalidraw.dmg`](https://github.com/Serenbuild/excalidraw-mac/releases/latest/download/Excalidraw.dmg)，打开它，把 **Excalidraw** 拖到 **应用程序** 文件夹。
+1. [下载 `Excalidraw.dmg`](https://github.com/Serenbuild/excalidraw-mac/releases/download/v1.0.1/Excalidraw.dmg)，打开它，把 **Excalidraw** 拖到 **应用程序** 文件夹。
 2. 第一次打开时 macOS 可能会提示“无法验证开发者”。这是因为这个 App 没有做 Apple 公证，只需处理一次：
    - 先点 **完成** 关掉提示；
    - 打开 **系统设置 → 隐私与安全性**，在页面下方找到 Excalidraw，点 **仍要打开**，按提示确认即可。
