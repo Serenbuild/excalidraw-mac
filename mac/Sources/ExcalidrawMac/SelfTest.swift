@@ -149,7 +149,7 @@ enum SelfTest {
         """) as? Bool
         check(xiaolai == true, "fonts: Chinese font loads offline")
 
-        if let path = ProcessInfo.processInfo.environment["EXCALIDRAW_SNAPSHOT"] {
+        if let path = ProcessInfo.processInfo.environment["EXCALIDRAW_SNAPSHOT"], !path.isEmpty {
             let image = try await opened.editor!.webView.takeSnapshot(configuration: nil)
             if let tiff = image.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff) {
                 try rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path))
@@ -181,7 +181,81 @@ enum SelfTest {
             openedWindow.endSheet(sheet, returnCode: .cancel)
         }
 
+        // 12. Saving never blocks the main thread on the editor (regression:
+        //     the app froze for good when an edit, e.g. from an AI agent
+        //     drawing, or ⌘S arrived while an autosave was in flight).
+        try await agentAdd(opened.editor!, x: 300, y: 520)
+        check(await waitFor { opened.isDocumentEdited }, "save race: precondition (edited)")
+        let drawn = try await count(opened.editor!)
+        // A large scene (or a busy editor) takes a while to serialize.
+        _ = try await js(opened.editor!, """
+            const d = window.desktop, serialize = d.serialize.bind(d);
+            d.serialize = () => { const t = Date.now(); while (Date.now() - t < 400) {} return serialize(); };
+        """)
+        var autosaved = false
+        opened.autosave(withImplicitCancellability: false) { _ in autosaved = true }
+        try await sleep(0.15)
+        opened.noteEdited()   // "changed" from the editor while the autosave runs
+        opened.save(nil)      // ⌘S while the autosave runs
+        let raceOK = await waitFor { autosaved && !opened.isDocumentEdited && elementCount(inFile: fileB) == drawn }
+        check(raceOK, "save race: edit + ⌘S during autosave do not freeze (autosaved \(autosaved), "
+              + "edited \(opened.isDocumentEdited), file \(elementCount(inFile: fileB))/\(drawn))")
+
+        // Edits while the Save As panel is open (an agent keeps drawing).
+        let openedWindow2 = opened.editor!.window!
+        opened.saveAs(nil)
+        check(await waitFor { openedWindow2.attachedSheet is NSSavePanel }, "save panel: shown")
+        opened.noteEdited()
+        check(opened.isDocumentEdited, "save panel: edit while the panel is open does not freeze")
+        if let sheet = openedWindow2.attachedSheet { openedWindow2.endSheet(sheet, returnCode: .cancel) }
+        try await sleep(0.5)
+
+        // An agent's save_canvas right after drawing writes the latest scene.
+        try await agentAdd(opened.editor!, x: 300, y: 300)
+        let drawnAgain = try await count(opened.editor!)
+        let agentError: Error? = await withCheckedContinuation { continuation in
+            opened.saveWithLatestContents(to: fileB, for: .saveOperation) { continuation.resume(returning: $0) }
+        }
+        check(agentError == nil && elementCount(inFile: fileB) == drawnAgain,
+              "save_canvas: writes the latest scene (\(elementCount(inFile: fileB))/\(drawnAgain))")
+
+        // A stuck editor delays saving by the timeout at most, never forever.
+        _ = try await js(opened.editor!, """
+            const d = window.desktop, serialize = d.serialize;
+            d.serialize = () => { const t = Date.now(); while (Date.now() - t < 3000) {} d.serialize = serialize; return serialize(); };
+        """)
+        ExcalidrawDocument.serializeTimeout = 1
+        opened.noteEdited()
+        var stuckSaved = false
+        opened.autosave(withImplicitCancellability: false) { _ in stuckSaved = true }
+        check(await waitFor(timeout: 2.5) { stuckSaved }, "stuck editor: autosave completes after the timeout")
+        try await sleep(0.5)
+        check(opened.isDocumentEdited, "stuck editor: unsaved edits stay marked")
+        ExcalidrawDocument.serializeTimeout = 10
+        try await sleep(1.5)  // the late answer arrives and is ignored
+
+        // 13. Closing all windows (as on quit) writes the latest drawing.
+        try await agentAdd(opened.editor!, x: 600, y: 650)
+        let finalCount = try await count(opened.editor!)
+        check(await waitFor { opened.isDocumentEdited }, "close: precondition (edited)")
+        let closer = CloseObserver()
+        NSDocumentController.shared.closeAllDocuments(
+            withDelegate: closer,
+            didCloseAllSelector: #selector(CloseObserver.documentController(_:didCloseAll:contextInfo:)),
+            contextInfo: nil
+        )
+        check(await waitFor(timeout: 15) { closer.didCloseAll == true }, "close: all windows closed")
+        check(elementCount(inFile: fileB) == finalCount,
+              "close: latest drawing written (\(elementCount(inFile: fileB))/\(finalCount))")
+
         for document in NSDocumentController.shared.documents { document.close() }
+    }
+
+    private final class CloseObserver: NSObject {
+        var didCloseAll: Bool?
+        @objc func documentController(_ controller: NSDocumentController, didCloseAll: Bool, contextInfo: UnsafeMutableRawPointer?) {
+            self.didCloseAll = didCloseAll
+        }
     }
 
     private static func clickExport(in editor: EditorWindowController, button: Int) async throws {
@@ -195,6 +269,16 @@ enum SelfTest {
     }
 
     // MARK: Driving the UI
+
+    /// Adds a rectangle the way an AI agent does (add_elements).
+    private static func agentAdd(_ editor: EditorWindowController, x: Int, y: Int) async throws {
+        let ok = try await js(editor, """
+            const r = await window.desktop.agent('add', { animate: false,
+              elements: [{ type: 'rectangle', x: \(x), y: \(y), width: 120, height: 80 }] });
+            return r.ok;
+        """) as? Bool
+        if ok != true { check(false, "agent add at \(x),\(y)") }
+    }
 
     private static func drawRectangle(in editor: EditorWindowController, at point: CGPoint) async throws {
         if editor.window?.isKeyWindow == false {
@@ -311,9 +395,9 @@ enum SelfTest {
         return elements.count
     }
 
-    private static func save(_ doc: NSDocument, to url: URL, _ op: NSDocument.SaveOperationType) async throws {
+    private static func save(_ doc: ExcalidrawDocument, to url: URL, _ op: NSDocument.SaveOperationType) async throws {
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
-            doc.save(to: url, ofType: FileTypes.scene, for: op) { error in
+            doc.saveWithLatestContents(to: url, for: op) { error in
                 if let error { continuation.resume(throwing: error) } else { continuation.resume() }
             }
         }

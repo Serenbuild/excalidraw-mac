@@ -157,8 +157,9 @@ final class AgentToolsModel: ObservableObject {
     }
 
     func copyConfig() {
+        // CodeBuddy splits command on spaces, so pass the script as one argument.
         let json = """
-        {"mcpServers": {"excalidraw": {"command": "\(MCPLauncher.url.path)"}}}
+        {"mcpServers": {"excalidraw": {"command": "/bin/sh", "args": ["\(MCPLauncher.url.path)"]}}}
         """
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(json, forType: .string)

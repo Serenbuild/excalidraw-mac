@@ -406,7 +406,7 @@ enum AgentCommands {
         } else {
             return reply(.failure(AgentFailure("this canvas has never been saved; pass `path`")))
         }
-        document.save(to: url, ofType: FileTypes.scene, for: operation) { error in
+        document.saveWithLatestContents(to: url, for: operation) { error in
             if let error {
                 return reply(.failure(AgentFailure(error.localizedDescription)))
             }
