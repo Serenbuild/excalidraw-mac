@@ -62,6 +62,10 @@ rm -rf "$APP"
 mkdir -p "$DIST" "$APP_DIR"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 lipo -create "${BINARIES[@]}" -output "$APP/Contents/MacOS/$APP_NAME"
+if [[ "$CONFIG" == "release" ]]; then
+  # Remove debug symbols that expose the builder's local source paths.
+  strip -S "$APP/Contents/MacOS/$APP_NAME"
+fi
 sed -e "s/__VERSION__/$VERSION/" \
     -e "s/__BUILD__/$BUILD_NUMBER/" \
     -e "s/__EXCALIDRAW_REV__/Editor build $EXCALIDRAW_REV./" \
