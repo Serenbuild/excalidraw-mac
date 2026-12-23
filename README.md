@@ -1,61 +1,71 @@
 # Excalidraw for Mac
 
-在 Mac 上像普通 App 一样使用 [Excalidraw](https://github.com/excalidraw/excalidraw) 手绘风白板：双击打开，完全离线，画的东西只存在自己电脑上。还能让 AI 帮你画：你讲个故事，它把它画出来。
+[![Release](https://img.shields.io/github/v/release/Serenbuild/excalidraw-mac?include_prereleases&style=flat&label=release)](https://github.com/Serenbuild/excalidraw-mac/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green?style=flat)](LICENSE)
+![macOS 12+](https://img.shields.io/badge/macOS-12%2B-30383c?style=flat&logo=apple&logoColor=white)
+![Apple Silicon | Intel](https://img.shields.io/badge/universal-Apple_Silicon_%7C_Intel-456a76?style=flat)
+![Swift · AppKit](https://img.shields.io/badge/Swift-AppKit-e05a35?style=flat&logo=swift&logoColor=white)
+![React · TypeScript](https://img.shields.io/badge/React-TypeScript-087ea4?style=flat&logo=react&logoColor=white)
+![MCP server](https://img.shields.io/badge/MCP-server-6965db?style=flat)
 
-**[⬇ 下载 Excalidraw for Mac 1.0.1（DMG）](https://github.com/Serenbuild/excalidraw-mac/releases/download/v1.0.1/Excalidraw.dmg)**　·　[下载 ZIP](https://github.com/Serenbuild/excalidraw-mac/releases/download/v1.0.1/Excalidraw.zip)　·　支持 macOS 12 及以上，Apple 芯片和 Intel 芯片通用　·　[所有版本](https://github.com/Serenbuild/excalidraw-mac/releases)
+**English** · [简体中文](README.zh-CN.md)
 
-![AI 正在 Excalidraw 里画一张登录流程图](docs/demo.gif)
+Use the hand-drawn [Excalidraw](https://github.com/excalidraw/excalidraw) whiteboard like any other Mac app: double-click to open, work completely offline, and keep your drawings on your own computer. AI can draw for you too: tell it a story and watch it put the story on the canvas.
 
-> 本项目是基于开源 Excalidraw 编辑器的**非官方** macOS 版，与 Excalidraw 官方无关。
+**[⬇ Download Excalidraw for Mac 1.0.1 (DMG)](https://github.com/Serenbuild/excalidraw-mac/releases/download/v1.0.1/Excalidraw.dmg)**　·　[Download ZIP](https://github.com/Serenbuild/excalidraw-mac/releases/download/v1.0.1/Excalidraw.zip)　·　macOS 12 or later, universal for Apple silicon and Intel　·　[All releases](https://github.com/Serenbuild/excalidraw-mac/releases)
 
-## 特点
+![AI drawing a login flowchart in Excalidraw](docs/demo.gif)
 
-- **开箱即用**：下载、拖进“应用程序”、双击打开，不需要浏览器，也不用装任何环境
-- **完全离线**：不联网也能用，所有绘图和素材库都只保存在本机
-- **原生的文件体验**：双击 `.excalidraw` 文件直接打开；支持 ⌘S 保存、另存为、自动保存、版本历史和“最近打开”
-- **多窗口**：同时打开多张画布，素材库在所有窗口之间实时共享
-- **导出图片**：一键导出 PNG / SVG，用系统的保存窗口选位置
-- **跟随系统**：界面语言默认跟随系统（中文、英文等），支持深色模式
-- **让 AI 帮你画**：Claude Code、Codex、Grok 等 AI 工具可以直接在画布上作画，你看着图一笔一笔出现
-- **两种芯片都支持**：Apple 芯片（M 系列）和 Intel 芯片，macOS 12 及以上
+> This is an **unofficial** macOS build of the open-source Excalidraw editor. It is not affiliated with Excalidraw.
 
-## 安装
+## Features
 
-1. [下载 `Excalidraw.dmg`](https://github.com/Serenbuild/excalidraw-mac/releases/download/v1.0.1/Excalidraw.dmg)，打开它，把 **Excalidraw** 拖到 **应用程序** 文件夹。
-2. 第一次打开时 macOS 可能会提示“无法验证开发者”。这是因为这个 App 没有做 Apple 公证，只需处理一次：
-   - 先点 **完成** 关掉提示；
-   - 打开 **系统设置 → 隐私与安全性**，在页面下方找到 Excalidraw，点 **仍要打开**，按提示确认即可。
+- **Ready to use**: download, drag to Applications and double-click. No browser and no runtime to install.
+- **Fully offline**: works without a network. Drawings and libraries are stored only on your Mac.
+- **Native file handling**: double-click a `.excalidraw` file to open it, with ⌘S, Save As, autosave, version history and Open Recent.
+- **Multiple windows**: keep several canvases open, sharing one library that updates live across windows.
+- **Image export**: export PNG or SVG in one step and pick the location in the system save panel.
+- **Follows the system**: the interface uses your system language by default (English, Chinese and others), with dark mode support.
+- **AI drawing**: Claude Code, Codex, Grok and other AI tools can draw directly on the canvas, one shape at a time as you watch.
+- **Both architectures**: Apple silicon (M series) and Intel, on macOS 12 or later.
 
-之后就能像其他 App 一样直接打开了。DMG 里也附带了一份图文说明。
+## Installation
 
-## 常用快捷键
+1. [Download `Excalidraw.dmg`](https://github.com/Serenbuild/excalidraw-mac/releases/download/v1.0.1/Excalidraw.dmg), open it and drag **Excalidraw** to the **Applications** folder.
+2. On first launch macOS may say it cannot verify the developer. The app is not notarized by Apple, so you need to allow it once:
+   - Click **Done** to dismiss the warning.
+   - Open **System Settings → Privacy & Security**, find Excalidraw near the bottom of the page, click **Open Anyway** and confirm.
 
-| 操作 | 快捷键 |
+After that it opens like any other app. The DMG also includes these instructions as a text file (in Chinese).
+
+## Keyboard shortcuts
+
+| Action | Shortcut |
 |---|---|
-| 新建画布 | ⌘N |
-| 打开文件 | ⌘O |
-| 保存 / 另存为 | ⌘S / ⇧⌘S |
-| 导出图片 | ⇧⌘E |
-| 撤销 / 重做 | ⌘Z / ⇧⌘Z |
-| 帮助与全部快捷键 | ⌘? |
+| New canvas | ⌘N |
+| Open file | ⌘O |
+| Save / Save As | ⌘S / ⇧⌘S |
+| Export image | ⇧⌘E |
+| Undo / Redo | ⌘Z / ⇧⌘Z |
+| Help and all shortcuts | ⌘? |
 
-切换深色模式和界面语言：点画布左上角的 ☰ 菜单。
+To switch dark mode or the interface language, open the ☰ menu in the top-left corner of the canvas.
 
-双击 `.excalidrawlib` 素材库文件，会把里面的素材加入你的素材库。
+Double-clicking a `.excalidrawlib` file adds its items to your library.
 
-## 让 AI 在 Excalidraw 里画图
+## Let AI draw in Excalidraw
 
-App 内置了一个 MCP 服务器。把它连到你常用的 AI 工具上，再对 AI 说一句“在 Excalidraw 里画一下我们的登录流程”，就能在窗口里看着图形一个个画出来，画完还可以接着手动修改。
+The app has a built-in MCP server. Connect it to your AI tool, then say something like "Draw our login flow in Excalidraw". The shapes appear in the window one by one, and you can keep editing them by hand afterwards.
 
-**连接方法（点一下就好）：**
+**Connect in a few clicks:**
 
-1. 把 App 放进“应用程序”文件夹，打开它。如果这台 Mac 上装了 Claude Code、Codex 或 Grok，第一次打开时会自动弹出“让 AI 帮你画图”窗口。
-2. 在你用的 AI 工具旁边点 **连接**，然后重启这个 AI 工具。
-3. 对它说“在 Excalidraw 里画……”。
+1. Move the app to the Applications folder and open it. If Claude Code, Codex or Grok is installed on this Mac, the AI connection window appears on first launch.
+2. Click **Connect** next to your AI tool, then restart that tool.
+3. Ask it to "draw … in Excalidraw".
 
-这个窗口随时都能再打开：空白画布中间的 **让 AI 帮我画图…**、画布左上角的 ☰ 菜单，或者菜单栏的 **Excalidraw → 连接 AI 工具…**。窗口里会显示每个工具的状态（已连接 / 未连接 / 需要修复），可以一键 **断开**；App 被挪走或删掉过时会提示 **修复**。
+You can reopen the window at any time: **Let AI Draw for Me…** in the middle of an empty canvas, the ☰ menu in the top-left corner, or **Excalidraw → Connect AI Tools…** in the menu bar. The window shows the status of each tool (connected, not connected or needs repair) and lets you **Disconnect** in one click. If the app has been moved or deleted, it offers **Repair**.
 
-连接时，App 调用的是各工具官方的 `mcp add` 命令（点“查看命令”能看到具体内容），不会手动改它们的配置文件。也可以自己在终端里运行：
+To connect, the app runs each tool's own `mcp add` command (click **Show command** to see it). It does not edit their configuration files by hand. You can also run the command yourself in Terminal:
 
 ```bash
 claude mcp add --scope user excalidraw -- "$HOME/Library/Application Support/Excalidraw/excalidraw-mcp"
@@ -63,85 +73,85 @@ codex mcp add excalidraw -- "$HOME/Library/Application Support/Excalidraw/excali
 grok mcp add --scope user excalidraw "$HOME/Library/Application Support/Excalidraw/excalidraw-mcp"
 ```
 
-其他支持 MCP 的工具：在窗口里点 **拷贝配置**，粘贴到它的 MCP 设置里。
+For other tools that support MCP, click **Copy Config** in the window and paste it into the tool's MCP settings.
 
-`excalidraw-mcp` 是 App 每次打开时自动更新的启动脚本，里面记着 App 当前的位置；万一记录的位置失效，它还会到“应用程序”文件夹和 Spotlight 里找。所以以后 App 换位置、升级新版本，都不用重新配置。
+`excalidraw-mcp` is a launcher script that the app refreshes every time it opens. It records where the app currently is, and if that location stops working it also searches the Applications folder and Spotlight. Moving or upgrading the app therefore needs no reconfiguration.
 
-AI 能做的事：
+What the AI can do:
 
-- 画矩形、椭圆、菱形、文字、箭头和分组框；箭头会自动连接到形状上，移动形状时箭头跟着走
-- 读取画布上已有的内容，修改或删除元素
-- 把 Mermaid（流程图、时序图等）转换成可编辑的图形
-- 截图查看自己画的效果，发现重叠或拥挤会自己调整
-- 保存为 `.excalidraw` 文件、导出 PNG / SVG，或打开你指定的 `.excalidraw` 文件
-- 同时开了多个窗口时，AI 可以指定画在哪一个上
+- Draw rectangles, ellipses, diamonds, text, arrows and frames. Arrows bind to shapes and follow them when they move.
+- Read what is already on the canvas, then change or delete elements.
+- Convert Mermaid (flowcharts, sequence diagrams and so on) into editable shapes.
+- Take screenshots to check its own drawing, and fix overlaps or crowding.
+- Save as `.excalidraw`, export PNG or SVG, or open a `.excalidraw` file you name.
+- Choose which window to draw in when several are open.
 
-AI 每调用一次就是一步操作，按 ⌘Z 可以撤回。如果 App 还没打开，AI 会自动启动它。AI 工具直接和本机上的 App 通信，App 本身仍然不联网。
+Each AI call is a single step that ⌘Z can undo. If the app is not running, the AI starts it. AI tools talk directly to the app on your Mac, and the app itself still does not go online.
 
-## 与网页版的区别
+## Differences from the web version
 
-这个 App 去掉了需要连接 excalidraw.com 服务器的功能：实时协作、分享链接、AI 生成和 Excalidraw+。其余编辑功能与网页版一致，包括 Mermaid 转图表。
+Features that need the excalidraw.com servers are removed: live collaboration, share links, AI generation and Excalidraw+. All other editing features match the web version, including Mermaid to diagram.
 
 ---
 
-## 从源码构建
+## Build from source
 
-需要：macOS、Xcode Command Line Tools（不需要完整 Xcode）、Node.js，以及一份 [excalidraw](https://github.com/excalidraw/excalidraw) 源码（已执行过 `yarn install`）。
+You need macOS, Xcode Command Line Tools (full Xcode is not required), Node.js and a checkout of [excalidraw](https://github.com/excalidraw/excalidraw) with `yarn install` already run.
 
 ```bash
-# 默认从同级目录 ../excalidraw 读取编辑器源码
+# Reads the editor source from the sibling directory ../excalidraw by default
 scripts/build.sh
 
-# 常用选项
-VERSION=1.1.0 scripts/build.sh                  # 指定版本号
+# Common options
+VERSION=1.1.0 scripts/build.sh                  # set the version number
 EXCALIDRAW_REPO=/path/to/excalidraw scripts/build.sh
-ARCHS=arm64 scripts/build.sh                    # 只构建 Apple 芯片版（更快）
+ARCHS=arm64 scripts/build.sh                    # Apple silicon only (faster)
 ```
 
-产物在 `dist/` 下：可以直接分发的 `.dmg` 和 `.zip`，以及 `app.noindex/Excalidraw.app`（debug 版在 `debug.noindex/`）。App 放在 `.noindex` 文件夹里，是为了不让 Spotlight 把构建产物收进启动台、和装好的正式版混在一起。
+Output goes to `dist/`: a distributable `.dmg` and `.zip`, plus `app.noindex/Excalidraw.app` (debug builds go to `debug.noindex/`). The app sits in a `.noindex` folder so that Spotlight does not list build output next to the installed release.
 
-### 测试
+### Tests
 
 ```bash
 scripts/selftest.sh
 ```
 
-它会构建 debug 版，并用真实的键盘和鼠标事件把主要流程完整跑一遍：画图、撤销、保存、打开、素材库同步、导出、离线检查。运行期间屏幕上会短暂出现几个窗口，请不要操作电脑，否则按键可能发到别的窗口而导致失败。
+This builds a debug version and runs the main flows with real keyboard and mouse events: drawing, undo, save, open, library sync, export and an offline check. A few windows appear briefly. Do not use the computer while it runs, or keystrokes may land in another window and fail the test.
 
 ```bash
-scripts/mcp-selftest.sh      # KEEP=1 保留生成的图片和文件
+scripts/mcp-selftest.sh      # KEEP=1 keeps the generated images and files
 ```
 
-它会启动 debug 版 App，再像 AI 工具一样通过 `Excalidraw --mcp` 把每个 MCP 工具都调用一遍：画图、箭头连接、修改、删除、Mermaid、截图、保存、导出、多窗口、出错处理，并检查绘制过程是逐步出现的、每次调用只占一步撤销。
+This starts the debug app and calls every MCP tool through `Excalidraw --mcp`, the way an AI tool would: drawing, arrow binding, editing, deleting, Mermaid, screenshots, saving, export, multiple windows and error handling. It also checks that drawing appears progressively and that each call takes exactly one undo step.
 
-### 升级 Excalidraw 版本
+### Upgrade Excalidraw
 
 ```bash
 cd ../excalidraw && git pull && yarn install
 cd -  && scripts/selftest.sh && VERSION=x.y.z scripts/build.sh
 ```
 
-### 项目结构
+### Project layout
 
 ```
-mac/       Swift 原生外壳（AppKit + WKWebView，基于 NSDocument 的文档模型）
-web/       编辑器页面（React + TypeScript），直接从 excalidraw 源码编译
-scripts/   构建、自测、图标生成
-docs/      随 DMG 分发的安装说明
+mac/       Native Swift shell (AppKit + WKWebView, NSDocument-based document model)
+web/       Editor page (React + TypeScript), compiled directly from the excalidraw source
+scripts/   Build, self-tests, icon generation
+docs/      Installation notes shipped in the DMG
 ```
 
-编辑器通过 `app://excalidraw/` 自定义协议从 App 包内加载，不开本地端口，也不需要 Node 运行时。两边通过一个 JS 桥通信，负责打开/保存文件、素材库和偏好设置。
+The editor loads from inside the app bundle through the custom `app://excalidraw/` scheme, with no local port and no Node runtime. The two sides talk over a JavaScript bridge that handles opening and saving files, the library and preferences.
 
-AI 绘图的链路：AI 工具启动 `excalidraw-mcp` 启动脚本（`MCPLauncher.swift` 生成）→ 脚本找到 App 并运行 `Excalidraw --mcp`（`MCPServer.swift`，基于 stdio 的 MCP 服务）→ 通过只有当前用户能访问的 Unix socket（`~/Library/Application Support/Excalidraw/agent.sock`）把请求转给正在运行的 App（`AgentServer.swift`）→ 由编辑器页面里的 `web/src/agent.ts` 调用 Excalidraw 的场景 API 完成绘制。
+The AI drawing path: the AI tool starts the `excalidraw-mcp` launcher (generated by `MCPLauncher.swift`) → the script finds the app and runs `Excalidraw --mcp` (`MCPServer.swift`, a stdio MCP service) → requests go to the running app (`AgentServer.swift`) over a Unix socket that only the current user can access (`~/Library/Application Support/Excalidraw/agent.sock`) → `web/src/agent.ts` in the editor page draws through the Excalidraw scene API.
 
-### 调试
+### Debugging
 
-- debug 版（`CONFIG=debug scripts/build.sh`）可以右键 → 检查元素，打开 Web Inspector。
-- 网页端的报错会写入系统日志：打开 **控制台** App，搜索 `local.excalidraw-mac`。
+- In a debug build (`CONFIG=debug scripts/build.sh`), right-click and choose Inspect Element to open Web Inspector.
+- Errors from the web side are written to the system log: open the **Console** app and search for `local.excalidraw-mac`.
 
-## 许可
+## License
 
-- 本项目（macOS 外壳和脚本）采用 [MIT 许可证](LICENSE)。
-- Excalidraw 编辑器采用 [MIT 许可证](https://github.com/excalidraw/excalidraw/blob/master/LICENSE)，版权归 Excalidraw 所有。
-- 随 App 一起分发的字体（Excalifont、小赖等）采用 SIL Open Font License 1.1 或 MIT 许可证；打包进来的 JavaScript 依赖都是 MIT、ISC、Apache-2.0、BSD 等宽松许可证。完整清单和许可证全文在 App 的 **帮助 → 致谢与开源许可证** 里，构建时由 `web/licenses.mts` 自动生成。
-- “Excalidraw”名称和图标归 Excalidraw 所有。本项目是非官方的 macOS 版，与 Excalidraw 官方无关，也未获得其认可。
+- This project (the macOS shell and scripts) is under the [MIT License](LICENSE).
+- The Excalidraw editor is under the [MIT License](https://github.com/excalidraw/excalidraw/blob/master/LICENSE), copyright Excalidraw.
+- The fonts shipped with the app (Excalifont, Xiaolai and others) use the SIL Open Font License 1.1 or the MIT License. Bundled JavaScript dependencies use permissive licenses such as MIT, ISC, Apache-2.0 and BSD. The full list and license texts are under **Help → Acknowledgements** in the app, generated at build time by `web/licenses.mts`.
+- The "Excalidraw" name and logo belong to Excalidraw. This is an unofficial macOS build, not affiliated with or endorsed by Excalidraw.
