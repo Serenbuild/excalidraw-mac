@@ -14,6 +14,12 @@
 
 **[⬇ 下载 Excalidraw for Mac 1.0.1（DMG）](https://github.com/Serenbuild/excalidraw-mac/releases/download/v1.0.1/Excalidraw.dmg)**　·　[下载 ZIP](https://github.com/Serenbuild/excalidraw-mac/releases/download/v1.0.1/Excalidraw.zip)　·　支持 macOS 12 及以上，Apple 芯片和 Intel 芯片通用　·　[所有版本](https://github.com/Serenbuild/excalidraw-mac/releases)
 
+<p align="center">
+  <img src="docs/images/home-zh-CN.png" width="900" alt="Excalidraw for Mac 画布上的示例登录流程图">
+  <br>
+  <sub>首页画布 · 示意数据</sub>
+</p>
+
 ![AI 正在 Excalidraw 里画一张登录流程图](docs/demo.gif)
 
 > 本项目是基于开源 Excalidraw 编辑器的**非官方** macOS 版，与 Excalidraw 官方无关。
