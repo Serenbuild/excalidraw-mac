@@ -14,7 +14,15 @@ Use the hand-drawn [Excalidraw](https://github.com/excalidraw/excalidraw) whiteb
 
 **[⬇ Download Excalidraw for Mac 1.0.1 (DMG)](https://github.com/Serenbuild/excalidraw-mac/releases/download/v1.0.1/Excalidraw.dmg)**　·　[Download ZIP](https://github.com/Serenbuild/excalidraw-mac/releases/download/v1.0.1/Excalidraw.zip)　·　macOS 12 or later, universal for Apple silicon and Intel　·　[All releases](https://github.com/Serenbuild/excalidraw-mac/releases)
 
+<p align="center">
+  <img src="docs/images/home-en.png" width="900" alt="Excalidraw for Mac with a sample sign-in flowchart on the canvas">
+  <br>
+  <sub>Main canvas with a sample drawing</sub>
+</p>
+
 ![AI drawing a login flowchart in Excalidraw](docs/demo.gif)
+
+<sub>The demo above was recorded with the Chinese interface.</sub>
 
 > This is an **unofficial** macOS build of the open-source Excalidraw editor. It is not affiliated with Excalidraw.
 
