@@ -316,11 +316,12 @@ enum AgentCommands {
     }
 
     private static func openFile(_ params: [String: Any], _ reply: @escaping Reply) {
-        guard let path = params["path"] as? String, !path.isEmpty else {
+        guard let path = params["path"] as? String, path.hasPrefix("/"), !path.utf8.contains(0) else {
             return reply(.failure(AgentFailure("`path` is required")))
         }
         let url = URL(fileURLWithPath: path)
-        guard url.pathExtension.lowercased() == "excalidraw" else {
+        guard (try? FileManager.default.destinationOfSymbolicLink(atPath: url.path)) == nil,
+              url.pathExtension.lowercased() == "excalidraw" else {
             return reply(.failure(AgentFailure("only .excalidraw files can be opened")))
         }
         guard FileManager.default.fileExists(atPath: url.path) else {
@@ -367,7 +368,7 @@ enum AgentCommands {
     }
 
     private static func targetURL(_ params: [String: Any], extensions: [String]) -> Result<URL, AgentFailure> {
-        guard let path = params["path"] as? String, !path.isEmpty else {
+        guard let path = params["path"] as? String, path.hasPrefix("/"), !path.utf8.contains(0) else {
             return .failure(AgentFailure("`path` is required"))
         }
         var url = URL(fileURLWithPath: path)
@@ -375,6 +376,9 @@ enum AgentCommands {
             url.appendPathExtension(extensions[0])
         } else if !extensions.contains(url.pathExtension.lowercased()) {
             return .failure(AgentFailure("the file name must end in .\(extensions.joined(separator: " or ."))"))
+        }
+        guard (try? FileManager.default.destinationOfSymbolicLink(atPath: url.path)) == nil else {
+            return .failure(AgentFailure("choose a file instead of a symbolic link"))
         }
         var isDirectory: ObjCBool = false
         let folder = url.deletingLastPathComponent().path
@@ -441,7 +445,11 @@ enum AgentCommands {
                     return reply(.failure(AgentFailure("export produced no data")))
                 }
                 do {
-                    try data.write(to: url, options: .atomic)
+                    if params["overwrite"] as? Bool == true {
+                        try data.write(to: url, options: .atomic)
+                    } else {
+                        try data.write(to: url, options: .withoutOverwriting)
+                    }
                 } catch {
                     return reply(.failure(AgentFailure(error.localizedDescription)))
                 }
