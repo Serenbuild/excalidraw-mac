@@ -19,6 +19,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate {
     static var testDownloadDirectory: URL?
     #endif
 
+    private var exports: [ObjectIdentifier: ExportDestination] = [:]
     let webView: WKWebView
     /// Short number AI agents use to address this window ("canvas 2").
     let canvasID: Int
@@ -392,9 +393,19 @@ extension EditorWindowController: WKDownloadDelegate {
         suggestedFilename: String,
         completionHandler: @escaping (URL?) -> Void
     ) {
+        func stage(_ url: URL) {
+            do {
+                let destination = try ExportDestination(url)
+                self.exports[ObjectIdentifier(download)] = destination
+                completionHandler(destination.staging)
+            } catch {
+                completionHandler(nil)
+                if let window = self.window { NSAlert(error: error).beginSheetModal(for: window) }
+            }
+        }
         #if DEBUG
         if let folder = Self.testDownloadDirectory {
-            return completionHandler(folder.appendingPathComponent(suggestedFilename))
+            return stage(folder.appendingPathComponent((suggestedFilename as NSString).lastPathComponent))
         }
         #endif
         let panel = NSSavePanel()
@@ -411,13 +422,20 @@ extension EditorWindowController: WKDownloadDelegate {
         guard let window else { return completionHandler(nil) }
         panel.beginSheetModal(for: window) { result in
             guard result == .OK, let url = panel.url else { return completionHandler(nil) }
-            // The user already confirmed replacing; WKDownload needs a free path.
-            try? FileManager.default.removeItem(at: url)
-            completionHandler(url)
+            stage(url)
+        }
+    }
+
+    func downloadDidFinish(_ download: WKDownload) {
+        guard let destination = exports.removeValue(forKey: ObjectIdentifier(download)) else { return }
+        do { try destination.publish() }
+        catch {
+            if let window { NSAlert(error: error).beginSheetModal(for: window) }
         }
     }
 
     func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
+        exports.removeValue(forKey: ObjectIdentifier(download))
         guard let window else { return }
         NSAlert(error: error).beginSheetModal(for: window)
     }
@@ -438,6 +456,11 @@ private final class ScriptMessageProxy: NSObject, WKScriptMessageHandlerWithRepl
         replyHandler: @escaping (Any?, String?) -> Void
     ) {
         guard let target else { return replyHandler(nil, "window closed") }
+        guard message.webView === target.webView,
+              acceptsEditorMessage(mainFrame: message.frameInfo.isMainFrame,
+                                   url: message.frameInfo.request.url) else {
+            return replyHandler(nil, "untrusted editor frame")
+        }
         target.handle(message.body, reply: replyHandler)
     }
 }

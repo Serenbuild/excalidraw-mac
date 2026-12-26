@@ -9,5 +9,6 @@ let package = Package(
             name: "ExcalidrawMac",
             path: "Sources/ExcalidrawMac"
         ),
+        .testTarget(name: "ExportTests", dependencies: ["ExcalidrawMac"]),
     ]
 )
