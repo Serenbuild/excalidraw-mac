@@ -2,6 +2,20 @@ import XCTest
 @testable import ExcalidrawMac
 
 final class ExportTests: XCTestCase {
+    func testAgentPaths() throws {
+        let fm = FileManager.default
+        let dir = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try fm.createDirectory(at: dir, withIntermediateDirectories: false)
+        defer { try? fm.removeItem(at: dir) }
+        let outside = dir.deletingLastPathComponent()
+        try fm.createSymbolicLink(at: dir.appendingPathComponent("link"), withDestinationURL: outside)
+        XCTAssertNotNil(agentPath("drawing.png", cwd: dir, configuredRoot: dir.path))
+        XCTAssertNil(agentPath("../drawing.png", cwd: dir, configuredRoot: nil))
+        XCTAssertNil(agentPath("link/drawing.png", cwd: dir, configuredRoot: nil))
+        XCTAssertNil(agentPath("link", cwd: dir, configuredRoot: nil))
+        XCTAssertNil(agentPath(outside.appendingPathComponent("other").path, cwd: dir, configuredRoot: dir.path))
+    }
+
     func testFramePolicy() {
         let local = URL(string: "app://excalidraw/index.html?lang=zh")
         XCTAssertTrue(acceptsEditorMessage(mainFrame: true, url: local))

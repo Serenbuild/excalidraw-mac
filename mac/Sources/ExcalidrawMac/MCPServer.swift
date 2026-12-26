@@ -140,7 +140,12 @@ private final class MCPSession {
     private func callTool(_ name: String, _ arguments: [String: Any]) -> [String: Any] {
         var params = arguments
         if let path = params["path"] as? String {
-            params["path"] = Self.absolutePath(path)
+            let cwd = URL(fileURLWithPath: FileManager.default.currentDirectoryPath, isDirectory: true)
+            let root = ProcessInfo.processInfo.environment["EXCALIDRAW_MCP_ROOT"]
+            guard let resolved = agentPath(path, cwd: cwd, configuredRoot: root) else {
+                return ["content": [["type": "text", "text": "Use a valid file path inside the allowed directory."]], "isError": true]
+            }
+            params["path"] = resolved
         }
         stateLock.lock()
         var request: [String: Any] = ["method": name, "params": params, "client": clientName]
@@ -174,13 +179,7 @@ private final class MCPSession {
         return ["content": [["type": "text", "text": json]]]
     }
 
-    /// Paths are relative to the AI tool's working directory, like a shell's.
-    private static func absolutePath(_ path: String) -> String {
-        let expanded = (path as NSString).expandingTildeInPath
-        if expanded.hasPrefix("/") { return (expanded as NSString).standardizingPath }
-        let cwd = FileManager.default.currentDirectoryPath
-        return ((cwd as NSString).appendingPathComponent(expanded) as NSString).standardizingPath
-    }
+
 }
 
 // MARK: - Talking to the app
@@ -475,7 +474,7 @@ enum MCPTools {
         ),
         tool(
             "open_file", "Open file",
-            "Open an .excalidraw file in the app so you can read and edit it live. Relative paths are resolved against your working directory.",
+            "Open an .excalidraw file in the app so you can read and edit it live. Relative paths must stay within your working directory. EXCALIDRAW_MCP_ROOT can restrict all explicit paths.",
             ["path": ["type": "string"]],
             required: ["path"]
         ),
@@ -499,4 +498,27 @@ enum MCPTools {
             required: ["path"]
         ),
     ]
+}
+
+/// Relative names stay under the caller's working directory. An optional
+/// absolute root also scopes absolute and home-relative paths for this MCP client.
+func agentPath(_ path: String, cwd: URL, configuredRoot: String?) -> String? {
+    guard !path.isEmpty, !path.utf8.contains(0),
+          !path.split(separator: "/").contains(".."),
+          !path.hasPrefix("~") || path.hasPrefix("~/") else { return nil }
+    let expanded = (path as NSString).expandingTildeInPath
+    let relative = !expanded.hasPrefix("/")
+    let file = relative ? cwd.appendingPathComponent(expanded) : URL(fileURLWithPath: expanded)
+    let parent = file.deletingLastPathComponent().resolvingSymlinksInPath().standardizedFileURL
+    let target = parent.appendingPathComponent(file.lastPathComponent)
+    guard (try? FileManager.default.destinationOfSymbolicLink(atPath: target.path)) == nil else { return nil }
+    func inside(_ root: URL) -> Bool {
+        let components = root.resolvingSymlinksInPath().standardizedFileURL.pathComponents
+        return parent.pathComponents.starts(with: components)
+    }
+    if relative && !inside(cwd) { return nil }
+    if let root = configuredRoot {
+        guard root.hasPrefix("/"), inside(URL(fileURLWithPath: root, isDirectory: true)) else { return nil }
+    }
+    return target.path
 }
